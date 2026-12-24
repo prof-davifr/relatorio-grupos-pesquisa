@@ -23,6 +23,8 @@ cp "$SRC/data.json" "$SRC/data-groups.json" "$DEST/"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 node "$SCRIPT_DIR/gerar-mapa-nomes.js" "$SRC"
 node "$SCRIPT_DIR/limpar-dados.js" "$DEST/data-groups.json"
+# Tira os dados pessoais sem uso; tem de vir depois da deduplicação
+node "$SCRIPT_DIR/remover-dados-pessoais.js" "$DEST"
 
 echo "Dados sincronizados:"
 ls -la "$DEST"/data*.json

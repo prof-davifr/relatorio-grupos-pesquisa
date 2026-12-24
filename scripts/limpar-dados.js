@@ -15,6 +15,10 @@ const FILE = process.argv[2] || path.join(__dirname, '..', 'data-groups.json');
 const { mapProducaoToCategoria, SCORING_TABLE } = require('../criterios.js');
 
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+if (data.meta?.dadosPessoaisRemovidos) {
+    console.error('ERRO: este arquivo já passou por remover-dados-pessoais.js. Copie de novo os dados do dashboard.');
+    process.exit(1);
+}
 const UNIDADE_NORM = { 'Salvador': 'IFBA - Campus Salvador' };
 
 // ── chave de dedup melhorada ────────────────────────────────────────────────

@@ -21,7 +21,7 @@ npm test
 | `dashboard.js` | Dashboard gerencial |
 | `criterios.js` | Motor de validação e pontuação |
 | `specs-validacao.html` | Especificação dos critérios |
-| `data.json` | Produção acadêmica compilada |
+| `data.json` | Período e datas das fontes (só `meta`) |
 | `data-groups.json` | Grupos, membros e produções detalhadas |
 
 ## Atualizando os dados
@@ -37,7 +37,9 @@ Requer o repositório `dashboard-prpgi` ao lado deste.
    scripts/atualizar-dados.sh --build   # sem --build, usa os dados já gerados
    ```
    A sincronização também completa nomes de servidores, remove duplicatas e
-   normaliza os nomes das unidades.
+   normaliza os nomes das unidades. Por fim, `remover-dados-pessoais.js` tira o
+   nome do líder, o contato do grupo, os alunos e títulos das orientações, e os
+   e-mails, CPFs e matrículas citados nos textos.
 3. Revise e publique:
    ```bash
    git add data.json data-groups.json

@@ -9,13 +9,13 @@ scrapers (SUAP/DGP/INPI)  →  dashboard-prpgi (npm run build)  →  relatorio-g
         MANUAL/local            data.json + data-groups.json      scripts/atualizar-dados.sh     público
 ```
 
-Situação em 31/08/2026: **parado desde 06/08** (último commit `76aa525`) e com
+Situação em 31/08/2026: **parado desde 06/08** (último commit `4b5df61`) e com
 uma regeneração de dados **não commitada** na árvore de trabalho. O site segue
 no ar (`https://prof-davifr.github.io/relatorio-grupos-pesquisa/`, HTTP 200,
 `last-modified` 06/08/2026), servindo os dados da última publicação.
 
-Revisão de 18/10/2026: a regeneração pendente foi commitada em 27/09 (`3c7b1a7`)
-e a árvore está limpa; o mapa de campus foi corrigido (`b39c571`). O relatório
+Revisão de 18/10/2026: a regeneração pendente foi commitada em 27/09 (`a9093bb`)
+e a árvore está limpa; o mapa de campus foi corrigido (`677ff9e`). O relatório
 segue com **197 grupos**, contra **210** na geração de 05/10 do dashboard.
 
 ---
@@ -83,7 +83,7 @@ segue com **197 grupos**, contra **210** na geração de 05/10 do dashboard.
 - [x] **Decidir o que fazer com a regeneração pendente de `data.json` e
       `data-groups.json` — está na árvore de trabalho desde 14/08 e já nasceu velha.**
       **Feito em 27/09/2026** — o dono comitou a regeneração como está
-      (`3c7b1a7`, "dados: atualização de 14/08/2026"); conferido em 18/10. O que
+      (`a9093bb`, "dados: atualização de 14/08/2026"); conferido em 18/10. O que
       sobra é sincronizar com o dashboard atual (item abaixo). Texto original:
       Os dois arquivos são JSON de uma linha só, então o `git diff --stat` mostra
       `2 files changed, 2 insertions, 2 deletions` e não ajuda; o que muda é o
@@ -163,7 +163,7 @@ segue com **197 grupos**, contra **210** na geração de 05/10 do dashboard.
       (2) `git gc` local para empacotar — JSON quase igual entre versões deve comprimir
       bem; (3) só reescrever o histórico se o dono quiser, já que exige push forçado.
 - [x] **Mapa de campus local desatualizado e sem normalização de acento.**
-      **Feito em 18/10/2026** (`b39c571`) — `criterios.js` usa a mesma tabela do
+      **Feito em 18/10/2026** (`677ff9e`) — `criterios.js` usa a mesma tabela do
       `src/shared.js` do dashboard (inclui ITA), normaliza os dois lados e testa da
       cidade mais longa para a mais curta (o Polo de Inovação deixou de cair em
       Salvador). Os 197 grupos resolvem campus; pontuação e critérios iguais nos
