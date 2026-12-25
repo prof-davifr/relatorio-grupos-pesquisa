@@ -141,6 +141,18 @@ const SCORING_TABLE = {
     }
 };
 
+// Categorias da tabela que vêm de uma chave própria em `producoes`. As outras
+// (bibliográfica, técnica, inovação, eventos, orientações) sempre têm fonte.
+const CATEGORIAS_COM_CHAVE_PROPRIA = ["projetos", "cultural", "bolsas", "bancas", "captacao", "premios"];
+
+/**
+ * Categorias que a fonte não traz. Chave ausente é dado não verificado, e não
+ * zero: chave presente com lista vazia continua valendo zero.
+ */
+function categoriasSemFonte(producoes) {
+    return CATEGORIAS_COM_CHAVE_PROPRIA.filter(cat => (producoes || {})[cat] === undefined);
+}
+
 const CRITERIOS_CNPQ = [
     { id: "CNPQ-01", nome: "Situação do grupo", regra: (g) => g.Situacao === "Certificado", obrigatorio: true, ref: "DGP" },
     { id: "CNPQ-02", nome: "Mínimo de pesquisadores", regra: (g) => parseInt(g.Pesquisadores || 0) >= 3, obrigatorio: true, ref: "Art. 2, §1" },
@@ -563,7 +575,8 @@ class ValidadorGrupo {
             tempoFormacao,
             faixaGrupo: getFaixaGrupo(tempoFormacao),
             detalhamento,
-            producoesPorCategoria
+            producoesPorCategoria,
+            semFonte: categoriasSemFonte(this.groupsData.producoes)
         };
     }
 
@@ -738,6 +751,8 @@ class ValidadorGrupo {
                     const label = SCORING_TABLE[cat]?.label || cat;
                     return `${label}: ${pts}`;
                 }).join("; ");
+            const naoVerificadas = pontuacao.semFonte
+                .map(cat => SCORING_TABLE[cat].label.replace(/^\d+\.\s*/, "")).join("; ");
 
             criterios.push({
                 id: criterioPontuacao.id,
@@ -748,7 +763,7 @@ class ValidadorGrupo {
                 detalhe: passou
                     ? `${pontuacao.pontosPorMembro.toFixed(1)} pts/membro >= ${criterioPontuacao.minimo} pts/membro`
                     : `${pontuacao.pontosPorMembro.toFixed(1)} pts/membro < ${criterioPontuacao.minimo} pts/membro`,
-                tooltip: `Tempo de formação: ${pontuacao.tempoFormacao} anos (${pontuacao.faixaGrupo}). Total: ${pontuacao.total} pts / ${pontuacao.membros} membros = ${pontuacao.pontosPorMembro.toFixed(1)} pts/membro. Mínimo: ${criterioPontuacao.minimo}. ${detalhePorCategoria ? "Detalhamento: " + detalhePorCategoria : ""}`,
+                tooltip: `Tempo de formação: ${pontuacao.tempoFormacao} anos (${pontuacao.faixaGrupo}). Total: ${pontuacao.totalPontos} pts / ${pontuacao.numMembros} membros = ${pontuacao.pontosPorMembro.toFixed(1)} pts/membro. Mínimo: ${criterioPontuacao.minimo}. ${detalhePorCategoria ? "Detalhamento: " + detalhePorCategoria + "." : ""}${naoVerificadas ? " Não verificado (sem dado na fonte): " + naoVerificadas + "." : ""}`,
                 artigoRef: criterioPontuacao.ref
             });
         }
@@ -827,7 +842,8 @@ class ValidadorGrupo {
                 tempoFormacao: pontuacao.tempoFormacao,
                 faixaGrupo: pontuacao.faixaGrupo,
                 detalhamento: pontuacao.detalhamento,
-                producoesPorCategoria: pontuacao.producoesPorCategoria
+                producoesPorCategoria: pontuacao.producoesPorCategoria,
+                semFonte: pontuacao.semFonte
             },
             resumo: {
                 totalCriterios: criterios.length,
@@ -883,4 +899,4 @@ class ValidadorGrupo {
     }
 }
 
-if (typeof module !== 'undefined') module.exports = { mapProducaoToCategoria, ValidadorGrupo, SCORING_TABLE, parseLinhasPesquisa };
+if (typeof module !== 'undefined') module.exports = { mapProducaoToCategoria, ValidadorGrupo, SCORING_TABLE, parseLinhasPesquisa, categoriasSemFonte };

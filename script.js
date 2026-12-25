@@ -469,6 +469,7 @@ function gerarRelatorio(edits) {
 </tr></thead><tbody>`;
 
         const producoes = pont.producoesPorCategoria || {};
+        const semFonte = pont.semFonte || [];
         let grandTotal = 0;
 
         Object.keys(SCORING_TABLE).forEach(cat => {
@@ -482,6 +483,12 @@ function gerarRelatorio(edits) {
             html += `<tr style="background:#eef6ef;">
   <td colspan="5" style="${td}font-weight:700;">${info.label}</td>
 </tr>`;
+            if (semFonte.includes(cat)) {
+                html += `<tr>
+  <td colspan="5" style="${td}color:#888;font-style:italic;">Não verificado: a base atual do relatório não traz este dado.</td>
+</tr>`;
+                return;
+            }
 
             info.items.forEach(scoreItem => {
                 const qty = countById[scoreItem.id] || 0;
@@ -523,6 +530,9 @@ function gerarRelatorio(edits) {
 </tr>`;
         }
         html += '</tbody></table>';
+        if (semFonte.length > 0) {
+            html += '<p style="font-size:0.8rem;color:#888;margin-top:0.25rem;">Os itens não verificados não entram no total. A pontuação do grupo pode ser maior.</p>';
+        }
         return html;
     };
 
@@ -792,7 +802,7 @@ function computarMetricas(r) {
             eventos: (r.producoes.eventos || []).length,
             bancas: (r.producoes.bancas || []).length
         },
-        bancasIndisponivel: false,
+        bancasIndisponivel: ((r.pontuacao && r.pontuacao.semFonte) || []).includes('bancas'),
         total: total,
         porMembro: porMembro,
         minimo: minimo,
@@ -827,7 +837,8 @@ function computarPontuacao(r) {
         minimoRequerido: minimo,
         faixaGrupo: faixa,
         tempoFormacao: tf,
-        atingiu: minimo !== null ? porMembro >= minimo : true
+        atingiu: minimo !== null ? porMembro >= minimo : true,
+        semFonte: (r.pontuacao && r.pontuacao.semFonte) || []
     };
 }
 
@@ -936,9 +947,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupColumnSorting();
     filterGroupsTable();
 
-    // Warn if bancas data is absent from the source
-    if (STATE.groupsData?.producoes && STATE.groupsData.producoes.bancas === undefined) {
-        showToast('Atenção: dados de participação em bancas ainda não disponíveis — o indicador aparecerá como zero até atualização da base.', 8000, 'warning');
+    // Avisa quais categorias da pontuação a fonte não traz
+    if (STATE.groupsData?.producoes) {
+        const semFonte = categoriasSemFonte(STATE.groupsData.producoes)
+            .map(cat => SCORING_TABLE[cat].label.replace(/^\d+\.\s*/, ''));
+        if (semFonte.length > 0) {
+            showToast(`Atenção: a base não traz estes dados, e eles aparecem como "Não verificado": ${semFonte.join('; ')}.`, 8000, 'warning');
+        }
     }
 
     const grupoFilter = $('grupo-filter');

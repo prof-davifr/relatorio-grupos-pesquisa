@@ -2,7 +2,7 @@
 
 // criterios.js uses `if (typeof module !== 'undefined') module.exports = { … }`
 // so it can be required directly in Node without any browser shim.
-const { mapProducaoToCategoria, ValidadorGrupo, SCORING_TABLE, parseLinhasPesquisa } = require('../criterios.js');
+const { mapProducaoToCategoria, ValidadorGrupo, SCORING_TABLE, parseLinhasPesquisa, categoriasSemFonte } = require('../criterios.js');
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -615,5 +615,31 @@ describe('ValidadorGrupo.getMetricas', () => {
         expect(m.pesquisadores).toBe(4);
         expect(m.estudantes).toBe(3);
         expect(m.linhasPesquisa).toBe(2);
+    });
+});
+
+// ─── Categorias sem fonte ─────────────────────────────────────────────────────
+
+describe('categoriasSemFonte', () => {
+    test('chave ausente é dado não verificado', () => {
+        expect(categoriasSemFonte({ bibliografica: [], bancas: [] }))
+            .toEqual(['projetos', 'cultural', 'bolsas', 'captacao', 'premios']);
+    });
+
+    test('chave presente com lista vazia continua valendo zero', () => {
+        const todas = { projetos: [], cultural: [], bolsas: [], bancas: [], captacao: [], premios: [] };
+        expect(categoriasSemFonte(todas)).toEqual([]);
+    });
+
+    test('o resultado e a dica do critério de pontuação citam o que não foi verificado', () => {
+        const grupos = makeGroupsData();
+        delete grupos.producoes.bancas;
+        grupos.producoes.cultural = [];
+        const r = new ValidadorGrupo(makeGrupo(), grupos, makeDashboard(), 'todos').validar();
+        expect(r.pontuacao.semFonte).toEqual(['bancas']);
+        const dica = r.criterios.map(c => c.tooltip || '').find(t => t.startsWith('Tempo de formação'));
+        expect(dica).toContain('Não verificado (sem dado na fonte): Participação em Bancas.');
+        expect(dica).toContain('Total: 0 pts / 5 membros');
+        expect(dica).not.toContain('undefined');
     });
 });

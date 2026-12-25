@@ -7,6 +7,7 @@
  */
 
 const path = require('path');
+const vm = require('vm');
 const { createBrowserContext, loadScript } = require('./helpers/browserEnv');
 
 const SCRIPT_PATH = path.resolve(__dirname, '../script.js');
@@ -185,5 +186,50 @@ describe('STATE initial shape', () => {
         // However the object is exposed as-is inside the module scope.
         // We verify the sandbox loaded without throwing instead.
         expect(ctx).toBeTruthy();
+    });
+});
+
+// ─── Relatório: categorias sem fonte ──────────────────────────────────────────
+
+describe('gerarRelatorio com categorias sem fonte', () => {
+    /** Gera o relatório de um grupo sem produção e devolve o HTML. */
+    function relatorio(producoes, edits) {
+        let html = '';
+        const ctx = freshCtx({
+            Blob: function (partes) { html = partes.join(''); },
+            URL: { createObjectURL: () => 'blob:teste' },
+        });
+        ctx.window.open = () => ({});
+        ctx.grupo = { Nome: 'Grupo Teste', Unidade: 'IFBA - Campus Salvador', Pesquisadores: '4', AnoFormacao: '2015', Situacao: 'Certificado' };
+        ctx.producoes = producoes;
+        ctx.edits = edits;
+        vm.runInContext(`
+            STATE.dados = { meta: { minYear: 2000, maxYear: 2024 } };
+            STATE.validador = new ValidadorGrupo(grupo, { grupos: [], producoes }, STATE.dados, 'todos');
+            STATE.resultado = STATE.validador.validar();
+            gerarRelatorio(edits);
+        `, ctx);
+        return html;
+    }
+    const base = { bibliografica: [], tecnica: [], inovacao: [], concluidas: [], andamento: [] };
+    const contar = (html) => (html.match(/Não verificado: a base atual/g) || []).length;
+
+    test('categoria ausente aparece como não verificada', () => {
+        const html = relatorio(base);
+        expect(contar(html)).toBe(6);
+        expect(html).toContain('A pontuação do grupo pode ser maior.');
+        expect(html).toContain('Dado não disponível');
+    });
+
+    test('a edição do avaliador não transforma o dado ausente em zero', () => {
+        const html = relatorio(base, { dadosGrupo: {} });
+        expect(contar(html)).toBe(6);
+        expect(html).toContain('Dado não disponível');
+    });
+
+    test('categoria presente e vazia não recebe o aviso', () => {
+        const html = relatorio({ ...base, projetos: [], cultural: [], bolsas: [], bancas: [], captacao: [], premios: [] });
+        expect(contar(html)).toBe(0);
+        expect(html).not.toContain('Dado não disponível');
     });
 });

@@ -118,6 +118,11 @@ segue com **197 grupos**, contra **210** na geração de 05/10 do dashboard.
       Recomendação: pedir ao build só as bancas (o dado existe, basta uma entrada no
       `SHEET_MAP_DETALHADO`) e marcar bolsas, projetos, captação e prêmios como
       "Não verificado" em vez de zero, como já se faz com o relatório bienal.
+      *Feito em 25/12/2026:* o relatório e o aviso da página mostram "Não verificado"
+      em toda categoria que a fonte não traz (também a produção cultural), e a edição do
+      avaliador não volta mais a bancas zeradas. Quando a chave existir na base, a
+      categoria volta a pontuar sem mudança aqui. **Falta só** pedir as bancas ao build
+      do dashboard.
 - [ ] **Inovação: o dashboard mudou de fonte e o relatório não — alinhar o critério.**
       Desde 24/08 a aba Inovação do dashboard vem do INPI (265 registros sob o CNPJ da
       instituição), enquanto a pontuação dos grupos aqui continua sobre a autodeclaração
@@ -162,6 +167,9 @@ segue com **197 grupos**, contra **210** na geração de 05/10 do dashboard.
       `sync-data.sh` e lido pelos três arquivos, tirando o `data.json` do repositório;
       (2) `git gc` local para empacotar — JSON quase igual entre versões deve comprimir
       bem; (3) só reescrever o histórico se o dono quiser, já que exige push forçado.
+      *Conferido em 25/12/2026:* o item (1) está resolvido desde 24/12 (`5039a23`): o
+      `data.json` publicado tem 2 KB e só `meta`. Faltam o `git gc` e a decisão sobre o
+      `data-groups.json` de 42 MB.
 - [x] **Mapa de campus local desatualizado e sem normalização de acento.**
       **Feito em 18/10/2026** (`677ff9e`) — `criterios.js` usa a mesma tabela do
       `src/shared.js` do dashboard (inclui ITA), normaliza os dois lados e testa da
